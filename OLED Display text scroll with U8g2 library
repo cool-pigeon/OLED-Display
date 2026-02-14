@@ -1,0 +1,35 @@
+#include <U8g2lib.h>
+#include <Wire.h>
+
+// Change constructor if needed for your OLED
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+
+const char text[] = "Hello from U8g2 scrolling text!";
+int x;   // current x position
+int y;   // text baseline
+
+void setup() {
+  u8g2.begin();
+
+  u8g2.setFont(u8g2_font_6x10_tf);  // good readable font
+  y = 32;                           // vertical position (middle)
+  x = u8g2.getDisplayWidth();       // start off-screen right
+}
+
+void loop() {
+  u8g2.clearBuffer();
+
+  u8g2.drawStr(x, y, text);
+
+  u8g2.sendBuffer();
+
+  x--;  // move left
+
+  // Reset when text has fully left the screen
+  int textWidth = u8g2.getStrWidth(text);
+  if (x < -textWidth) {
+    x = u8g2.getDisplayWidth();
+  }
+
+  delay(20);  // controls scroll speed
+}
